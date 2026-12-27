@@ -1,14 +1,52 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2b"><title>管理者端末登録 | TEAM ASAHI</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2b"><title>施設管理 | TEAM ASAHI</title>
 <style>
-:root{--navy:#101a2b;--gold:#c9a96e;--ink:#202a38;--muted:#697386;--line:#e5e8ee;--paper:#f6f5f1}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.7}header{background:var(--navy);color:#fff;padding:17px 20px}.head{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:#d8c39c;font-size:10px}.head a{color:#e8d7b8;text-decoration:none;font-size:13px}main{max-width:760px;margin:34px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 6px 20px #101a2b08}h1{font-size:26px;color:var(--navy);margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.uid{padding:14px;background:#f2f3f6;border-radius:8px;overflow-wrap:anywhere;font-family:monospace;font-size:14px;margin:16px 0}.btn{border:0;border-radius:7px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}.btn:disabled{opacity:.5}.status{margin-top:14px;font-size:13px;white-space:pre-wrap}.hidden{display:none}
-</style></head><body><header><div class="head"><div class="brand">TEAM ASAHI<small>ADMINISTRATION</small></div><a href="./index.html">施設サイトへ戻る</a></div></header>
-<main><section class="panel"><h1>管理者端末の登録準備</h1><p class="muted">このページを管理者として使うスマホ1台で開いてください。端末を識別する番号を発行します。まだ申告一覧には接続しません。</p><button class="btn" id="start">この端末を登録する</button><div id="result" class="hidden"><p><b>この端末の識別番号</b></p><div class="uid" id="uid"></div><button class="btn" id="copy">番号をコピー</button><p class="muted">この番号は公開しないでください。次の設定でFirestoreの管理者許可に使用します。</p></div><div class="status" id="status" role="status"></div></section></main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+:root{--navy:#101a2b;--gold:#c9a96e;--ink:#202a38;--muted:#697386;--line:#e5e8ee;--paper:#f4f3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.65}
+header{background:var(--navy);color:#fff;padding:17px 20px}.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:#d8c39c;font-size:10px}.head a{color:#e8d7b8;text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}h1{margin:0;color:var(--navy);font-size:26px}.muted{color:var(--muted);font-size:13px}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.pill{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 15px;font-size:13px}.pill b{font-size:19px;margin-left:8px;color:var(--navy)}
+.list{display:grid;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 5px 18px #101a2b08}.cardhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.card h2{font-size:18px;margin:0;color:var(--navy)}.tag{font-size:12px;border-radius:20px;padding:3px 10px;background:#f0eee8}.tag.pending{background:#fff2d8;color:#805800}.tag.approved{background:#e5f3eb;color:#17643a}.tag.rejected{background:#fbe9e8;color:#9c302b}
+.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px;margin:14px 0;font-size:14px}.details div{border-bottom:1px solid #f0f1f3;padding:5px 0}.details strong{display:block;font-size:11px;color:var(--muted);font-weight:600}.purpose{background:#f7f7f8;padding:10px 12px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+.actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:14px}.actions label{font-size:12px;color:var(--muted)}input{display:block;width:150px;padding:10px;border:1px solid #d9dde5;border-radius:7px;font:inherit}.btn{border:0;border-radius:7px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.approve{background:var(--navy);color:#fff}.reject{background:#f3e9e8;color:#943d38}.btn:disabled{opacity:.5;cursor:wait}.status{padding:12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:16px 0;font-size:13px;white-space:pre-wrap}.empty{text-align:center;background:#fff;padding:40px 15px;border-radius:12px;color:var(--muted)}.hidden{display:none}
+</style></head><body>
+<header><div class="head"><div class="brand">TEAM ASAHI<small>FACILITY ADMINISTRATION</small></div><a href="./index.html">施設サイトへ戻る</a></div></header>
+<main><div class="top"><div><h1>施設申告管理</h1><div class="muted">申告内容の確認・利用料金の確定・承認を行います。</div></div><div class="muted" id="device"></div></div>
+<div class="summary"><div class="pill">申告合計<b id="total">—</b></div><div class="pill">未処理<b id="pending">—</b></div><div class="pill">承認済み<b id="approved">—</b></div></div>
+<div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+const ADMIN_UID="APvtMsbQvFbeND98d3jbx5zLR173";
 const config={apiKey:"AIzaSyDZCkn70Up7uHGApcEaf4iVY4PkxiiGJRw",authDomain:"team-asahi.firebaseapp.com",projectId:"team-asahi",storageBucket:"team-asahi.firebasestorage.app",messagingSenderId:"312186765133",appId:"1:312186765133:web:f4fd3aa65b86a510728104",measurementId:"G-E0928X78RV"};
-firebase.initializeApp(config);const auth=firebase.auth(),$=id=>document.getElementById(id);
-$("start").onclick=async()=>{const b=$("start");b.disabled=true;$("status").textContent="端末を登録しています…";try{let u=auth.currentUser;if(!u)u=(await auth.signInAnonymously()).user;$("uid").textContent=u.uid;$("result").classList.remove("hidden");$("status").textContent="番号を発行しました。次の設定が終わるまで、この端末のブラウザデータを消さないでください。";b.textContent="登録済み";}catch(e){$("status").textContent="登録できませんでした。Firebaseの匿名認証が有効か確認してください。";b.disabled=false;}};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("uid").textContent);$("status").textContent="番号をコピーしました。"}catch{$("status").textContent="番号を長押ししてコピーしてください。"}};
+firebase.initializeApp(config);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const yen=n=>Number(n||0).toLocaleString("ja-JP")+"円";
+const date=v=>{try{return v&&v.toDate?v.toDate().toLocaleString("ja-JP"): "日時不明"}catch{return "日時不明"}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function statusName(s){return s==="approved"?"承認済み":s==="rejected"?"却下":s==="pending"?"未処理":s}
+function render(docs){
+ $("total").textContent=docs.length;$("pending").textContent=docs.filter(x=>x.status==="pending").length;$("approved").textContent=docs.filter(x=>x.status==="approved").length;
+ const root=$("list");root.innerHTML="";
+ if(!docs.length){root.innerHTML='<div class="empty">現在、施設申告はありません。</div>';return;}
+ docs.forEach(x=>{
+  const el=document.createElement("article");el.className="card";
+  const st=x.status||"pending";
+  el.innerHTML='<div class="cardhead"><h2>'+esc(x.facilityName||"施設名未設定")+' ／ '+esc(x.name||"申請者未設定")+'</h2><span class="tag '+esc(st)+'">'+esc(statusName(st))+'</span></div>'+
+  '<div class="details">'+
+  '<div><strong>団体名</strong>'+esc(x.groupName||"未入力")+'</div><div><strong>利用人数</strong>'+esc(x.people??"—")+'人</div>'+
+  '<div><strong>利用日時区分</strong>'+esc(({hours:"時間利用",morning:"午前",afternoon:"午後",day:"1日"})[x.timeType]||x.timeType||"—")+(x.hours?"（"+esc(x.hours)+"時間）":"")+'</div>'+
+  '<div><strong>申告時の料金</strong>'+yen(x.requestedAmount)+'</div><div><strong>申告日時</strong>'+esc(date(x.createdAt))+'</div></div>'+
+  '<div class="purpose">'+esc(x.purpose||"利用目的なし")+'</div>'+
+  '<div class="actions"><label>確定利用料金<input type="number" min="0" step="100" value="'+esc(x.approvedAmount??x.requestedAmount??0)+'" class="amount"></label>'+
+  (st==="pending"?'<button class="btn approve">承認する</button><button class="btn reject">却下する</button>':'<span class="muted">確定料金：'+yen(x.approvedAmount??x.requestedAmount)+' </span>')+'</div>';
+  if(st==="pending"){
+   const amount=el.querySelector(".amount"),ab=el.querySelector(".approve"),rb=el.querySelector(".reject");
+   async function decide(next){const n=Number(amount.value);if(!Number.isSafeInteger(n)||n<0){alert("料金は0以上の整数で入力してください。");return;}if(!confirm(next==="approved"?"この内容で承認しますか？":"この申告を却下しますか？"))return;ab.disabled=rb.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({status:next,approvedAmount:n,adminNote:"",});}catch(e){alert("更新できませんでした。Firestoreルールが公開済みか確認してください。");ab.disabled=rb.disabled=false;}}
+   ab.onclick=()=>decide("approved");rb.onclick=()=>decide("rejected");
+  }
+  root.appendChild(el);
+ });
+}
+(async()=>{try{let user=auth.currentUser;if(!user)user=(await auth.signInAnonymously()).user;if(user.uid!==ADMIN_UID){$("status").textContent="この端末は管理者として登録されていません。管理者登録に使用したスマホ・ブラウザで開いてください。";return;}
+ $("device").textContent="管理者端末確認済み";
+ db.collection("facilityApplications").orderBy("createdAt","desc").onSnapshot(s=>{const docs=s.docs.map(d=>({id:d.id,...d.data()}));$("status").textContent="申告一覧をリアルタイムで受信中";render(docs);},e=>{$("status").textContent="一覧を読み込めません。Firestoreルールが公開済みか、Firebaseの接続設定を確認してください。";});
+ }catch(e){$("status").textContent="認証に失敗しました。インターネット接続とFirebase匿名認証を確認してください。";}})();
 </script></body></html>
