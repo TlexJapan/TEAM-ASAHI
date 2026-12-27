@@ -29,7 +29,7 @@ label{display:block;font-weight:650;font-size:14px;margin:18px 0 7px}input,selec
 <p class="notice">申告後、管理者が内容を確認します。承認されるまでは利用確定ではありません。多目的倉庫は利用者カードの利用目的が承認されている場合のみ申告できます。</p>
 <button class="submit" id="submitButton" type="submit">申告する</button><div class="status" id="status" role="status" aria-live="polite"></div>
 <a class="back" href="./pricing.html">利用料金一覧を確認する →</a>
-</form></main>
+</form><section class="panel" id="myApplications" style="max-width:760px;margin:18px auto 0;padding:22px"><h2 style="margin:0 0 12px;color:#101a2b;font-size:19px">申告状況・お支払い</h2><div id="myApplicationList" class="hint">申告状況を確認しています…</div></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -37,6 +37,8 @@ label{display:block;font-weight:650;font-size:14px;margin:18px 0 7px}input,selec
 const firebaseConfig={apiKey:"AIzaSyDZCkn70Up7uHGApcEaf4iVY4PkxiiGJRw",authDomain:"team-asahi.firebaseapp.com",projectId:"team-asahi",storageBucket:"team-asahi.firebasestorage.app",messagingSenderId:"312186765133",appId:"1:312186765133:web:f4fd3aa65b86a510728104",measurementId:"G-E0928X78RV"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
+const paymentBase="https://tlexjapan.github.io/Omamagoto-Pay/facility-pay.html";
+function watchMyApplications(uid){db.collection("facilityApplications").where("applicantUid","==",uid).onSnapshot(s=>{const root=$("myApplicationList");const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));if(!docs.length){root.textContent="まだ申告はありません。";return;}root.innerHTML=docs.map(x=>{const state=x.status==="approved"?"承認済み":x.status==="rejected"?"却下": "確認中";let action="";if(x.status==="approved"&&x.paymentStatus!=="paid"){const url=paymentBase+"?amount="+encodeURIComponent(x.approvedAmount||x.requestedAmount)+"&application="+encodeURIComponent(x.id);action='<a href="'+url+'" style="display:inline-block;margin-top:10px;padding:10px 15px;background:#101a2b;color:white;border-radius:6px;text-decoration:none;font-weight:700">支払いページを開く</a>';}else if(x.status==="approved"&&x.paymentStatus==="paid"){action='<p style="color:#17643a;font-weight:700;margin:8px 0 0">お支払い確認済みです。</p>';}return '<article style="border-top:1px solid #e5e7eb;padding:13px 0"><strong>'+String(x.facilityName||"施設") .replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\'":"&#39;"}[c]))+'</strong><div class="hint">申告番号：'+x.id+' ／ 状態：'+state+'</div>'+(x.status==="approved"?'<div style="margin-top:5px;font-weight:700">確定料金：'+Number(x.approvedAmount||x.requestedAmount||0).toLocaleString("ja-JP")+'円</div>':"")+action+'</article>';}).join("");},e=>{$("myApplicationList").textContent="申告状況を読み込めません。ページを再読み込みしてください。";console.error(e);});}
 const facilities={
  office:{name:"事務センター",hour:1000,morning:4500,afternoon:7000,day:8000},
  office2:{name:"事務センター2階",hour:600,morning:2600,afternoon:5000,day:7000},
@@ -65,6 +67,7 @@ $("facility").addEventListener("change",updateOptions);
 $("timeType").addEventListener("change",()=>{$("hoursWrap").hidden=$("timeType").value!=="hours";updatePrice();});
 $("hours").addEventListener("input",updatePrice);
 updateOptions();
+auth.onAuthStateChanged(user=>{if(user)watchMyApplications(user.uid);});
 $("applicationForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("submitButton"),status=$("status");
  const facility=$("facility").value,type=$("timeType").value,hours=type==="hours"?Number($("hours").value):null;
@@ -74,6 +77,7 @@ $("applicationForm").addEventListener("submit",async e=>{
  btn.disabled=true;status.textContent="申告を送信しています…";
  try{
   const user=auth.currentUser|| (await auth.signInAnonymously()).user;
+  watchMyApplications(user.uid);
   await db.collection("facilityApplications").add({
    applicantUid:user.uid,name:$("name").value.trim(),groupName:$("group").value.trim(),
    people:Number($("people").value),facilityId:facility,facilityName:f.name,
