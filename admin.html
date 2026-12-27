@@ -45,7 +45,7 @@ function render(docs){
    ab.onclick=()=>decide("approved");rb.onclick=()=>decide("rejected");
   }else if(st==="approved"){
    if(!isPaid){
-    el.innerHTML+='<div class="actions"><a class="btn approve" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/facility-pay.html?amount='+encodeURIComponent(fee)+'&application='+encodeURIComponent(x.id)+'">支払いページを開く</a><a class="btn" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/company.html">会社口座の受取履歴を確認</a><button class="btn confirm">入金確認済みにする</button></div>';
+    el.innerHTML+='<div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/company.html">会社口座の受取履歴を確認</a><button class="btn confirm">入金確認済みにする</button></div>';
     const b=el.querySelector(".confirm");b.onclick=async()=>{if(!confirm("会社口座の受取履歴で申告番号・送金元ID・金額を照合しましたか？確認済みにしますか？"))return;b.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({paymentStatus:"paid",paymentCheckedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){alert("更新できませんでした。Firestoreルールを公開し直してください。");b.disabled=false;}};
    }else{
     el.innerHTML+='<div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/company.html">会社口座の受取履歴を確認</a><span class="muted">入金確認済みです。</span></div>';
