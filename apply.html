@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a2b">
+<title>施設利用申告 | 共同会社TEAM ASAHI</title>
+<style>
+:root{--navy:#101a2b;--gold:#c9a96e;--paper:#f4f2ed;--ink:#202a38;--muted:#667080}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);line-height:1.8;background:#f7f7f5}
+header{background:var(--navy);color:#fff}.nav{max-width:900px;margin:auto;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:700;letter-spacing:.1em}.brand small{display:block;font-size:10px;color:#d8c39c;letter-spacing:.2em}.nav a{color:#e8d7b8;text-decoration:none;font-size:13px}
+.hero{background:linear-gradient(120deg,#101a2b,#263b57);color:#fff;padding:48px 22px 54px}.inner{max-width:900px;margin:auto}.eyebrow{color:#d8bd8d;font-size:11px;letter-spacing:.2em}.hero h1{font-size:clamp(30px,5vw,44px);margin:8px 0}.hero p{margin:0;color:#d5dce6}
+main{max-width:760px;margin:38px auto 80px;padding:0 18px}.panel{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 32px #101a2b0a}
+label{display:block;font-weight:650;font-size:14px;margin:18px 0 7px}input,select,textarea{width:100%;font:inherit;padding:12px 13px;border:1px solid #ccd1d9;border-radius:6px;background:#fff;color:var(--ink)}textarea{min-height:110px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin:5px 0 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.price{margin-top:24px;padding:20px;background:var(--paper);border-left:3px solid var(--gold)}.price small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em}.price strong{font-size:30px;color:var(--navy);font-variant-numeric:tabular-nums}.notice{font-size:12px;color:#667080;margin:18px 0}.submit{width:100%;border:0;border-radius:6px;background:var(--navy);color:#fff;font:inherit;font-weight:700;padding:14px;cursor:pointer}.submit:disabled{opacity:.55;cursor:wait}.status{margin-top:16px;font-size:14px;white-space:pre-wrap}.back{display:inline-block;margin-top:20px;color:#8a6d3f;text-decoration:none;font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.hero{padding:40px 20px}.nav{padding:14px 18px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">TEAM ASAHI<small>JOINT COMPANY</small></div><a href="./index.html">トップページへ戻る</a></div></header>
+<div class="hero"><div class="inner"><div class="eyebrow">FACILITY USE DECLARATION</div><h1>施設利用申告</h1><p>必要事項を入力して、利用内容を申告してください。</p></div></div>
+<main><form class="panel" id="applicationForm">
+<label for="name">名前 *</label><input id="name" maxlength="40" required autocomplete="name" placeholder="申告者の名前">
+<label for="group">団体名</label><input id="group" maxlength="60" placeholder="団体で利用する場合に入力">
+<div class="row"><div><label for="people">利用人数 *</label><input id="people" type="number" min="1" max="500" step="1" required value="1"></div><div><label for="facility">利用場所 *</label><select id="facility" required><option value="office">事務センター</option><option value="office2">事務センター2階</option><option value="av">視聴覚室</option><option value="meeting">会議室</option><option value="outdoor">屋外ホール</option><option value="storage">多目的倉庫</option><option value="garage">ガレージ</option></select></div></div>
+<label for="purpose">利用目的 *</label><textarea id="purpose" maxlength="500" required placeholder="利用内容・目的を入力してください"></textarea>
+<label for="timeType">利用時間 *</label><select id="timeType"><option value="hours">時間単位</option><option value="morning">午前</option><option value="afternoon">午後</option><option value="day">1日</option></select>
+<div id="hoursWrap"><label for="hours">利用時間（時間）</label><input id="hours" type="number" min="1" max="24" step="1" value="1"></div>
+<p class="hint" id="timeHint">時間単位の料金は、1時間あたりの料金 × 利用時間です。</p>
+<div class="price"><small>ESTIMATED USAGE FEE</small><strong id="price">1,000円</strong><div class="hint" id="priceNote">申告時点の概算料金です。最終金額は承認時に確定します。</div></div>
+<p class="notice">申告後、管理者が内容を確認します。承認されるまでは利用確定ではありません。多目的倉庫は利用者カードの利用目的が承認されている場合のみ申告できます。</p>
+<button class="submit" id="submitButton" type="submit">申告する</button><div class="status" id="status" role="status" aria-live="polite"></div>
+<a class="back" href="./pricing.html">利用料金一覧を確認する →</a>
+</form></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDZCkn70Up7uHGApcEaf4iVY4PkxiiGJRw",authDomain:"team-asahi.firebaseapp.com",projectId:"team-asahi",storageBucket:"team-asahi.firebasestorage.app",messagingSenderId:"312186765133",appId:"1:312186765133:web:f4fd3aa65b86a510728104",measurementId:"G-E0928X78RV"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const facilities={
+ office:{name:"事務センター",hour:1000,morning:4500,afternoon:7000,day:8000},
+ office2:{name:"事務センター2階",hour:600,morning:2600,afternoon:5000,day:7000},
+ av:{name:"視聴覚室",hour:1000,morning:4500,afternoon:7000,day:8100},
+ meeting:{name:"会議室",hour:900,morning:4000,afternoon:6000,day:9500},
+ outdoor:{name:"屋外ホール",hour:1500,morning:6000,afternoon:10000,day:15000},
+ storage:{name:"多目的倉庫",day:1000},
+ garage:{name:"ガレージ",day:800}
+};
+const $=id=>document.getElementById(id);
+function updateOptions(){
+ const f=facilities[$("facility").value],type=$("timeType"),old=type.value;
+ [...type.options].forEach(o=>{o.disabled=f[o.value]===undefined;});
+ if(!f[old])type.value=Object.keys(f).includes("hour")?"hours":"day";
+ $("hoursWrap").hidden=type.value!=="hours";
+ $("timeHint").textContent=f.hour?"時間単位の料金は、1時間あたりの料金 × 利用時間です。":"この施設は1日単位の料金です。";
+ updatePrice();
+}
+function updatePrice(){
+ const f=facilities[$("facility").value],t=$("timeType").value;
+ const amount=t==="hours"?(f.hour||0)*Number($("hours").value||0):(f[t]||0);
+ $("price").textContent=amount.toLocaleString("ja-JP")+"円";
+ $("priceNote").textContent=amount>0?"申告時点の概算料金です。最終金額は承認時に確定します。":"料金を選択してください。";
+}
+$("facility").addEventListener("change",updateOptions);
+$("timeType").addEventListener("change",()=>{$("hoursWrap").hidden=$("timeType").value!=="hours";updatePrice();});
+$("hours").addEventListener("input",updatePrice);
+updateOptions();
+$("applicationForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("submitButton"),status=$("status");
+ const facility=$("facility").value,type=$("timeType").value,hours=type==="hours"?Number($("hours").value):null;
+ const f=facilities[facility],amount=type==="hours"?(f.hour||0)*hours:(f[type]||0);
+ if(!amount||!Number.isInteger(amount)||amount<1){status.textContent="利用時間と料金を確認してください。";return;}
+ if(f.hour===undefined&&type!=="day"){status.textContent="この施設は1日単位での申告です。";return;}
+ btn.disabled=true;status.textContent="申告を送信しています…";
+ try{
+  const user=auth.currentUser|| (await auth.signInAnonymously()).user;
+  await db.collection("facilityApplications").add({
+   applicantUid:user.uid,name:$("name").value.trim(),groupName:$("group").value.trim(),
+   people:Number($("people").value),facilityId:facility,facilityName:f.name,
+   purpose:$("purpose").value.trim(),timeType:type,hours:hours,
+   requestedAmount:amount,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  status.textContent="申告を受け付けました。管理者の確認をお待ちください。";
+  $("applicationForm").reset();$("people").value=1;$("hours").value=1;updateOptions();
+ }catch(err){console.error(err);status.textContent="送信できませんでした。Firestoreのルールと匿名認証の設定を確認してください。";}
+ finally{btn.disabled=false;}
+});
+</script>
+</body></html>
