@@ -25,7 +25,7 @@ service cloud.firestore {
           || (request.resource.data.facilityId in ['office','office2','av','meeting','outdoor'] && request.resource.data.timeType in ['morning','afternoon','day'] && request.resource.data.hours == null)
         );
       allow get: if signedIn() && (resource.data.applicantUid == request.auth.uid || admin());
-      allow list: if admin();
+      allow list: if admin() || (signedIn() && resource.data.applicantUid == request.auth.uid);
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','approvedAmount','adminNote','paymentStatus','paymentCheckedAt'])
         && (
