@@ -46,7 +46,7 @@ service cloud.firestore {
             resource.data.status == 'approved'
             && request.resource.data.status == resource.data.status
             && request.resource.data.approvedAmount == resource.data.approvedAmount
-            && resource.data.paymentStatus == 'unpaid'
+            && (!('paymentStatus' in resource.data) || resource.data.paymentStatus == 'unpaid')
             && request.resource.data.paymentStatus == 'paid'
             && request.resource.data.paymentCheckedAt == request.time
           )
