@@ -9,7 +9,7 @@ header{background:var(--navy);color:#fff}.nav{max-width:1050px;margin:auto;paddi
 </style></head><body>
 <header><div class="nav"><div class="brand">TEAM ASAHI<small>JOINT COMPANY</small></div><a class="back" href="./index.html#facilities">← 施設一覧へ戻る</a></div></header>
 <div class="hero"><div class="inner"><div class="eyebrow">FACILITY INFORMATION</div><h1 id="name">施設詳細</h1><p id="lead">共同会社TEAM ASAHI 施設利用案内</p></div></div>
-<main class="content"><div class="meta"><span class="pill">一般利用可能</span></div><div class="hours" id="hours"><small>AVAILABLE HOURS</small><strong>8:00 — 20:00</strong></div><h2>利用上のルール</h2><ul class="rules" id="rules"></ul><div class="notice" id="notice">利用時は施設や備品を大切に扱い、利用後は元の状態に戻してください。</div></main>
+<main class="content"><div class="meta" id="availability"><span class="pill">一般利用可能</span></div><div class="hours" id="hours"><small>AVAILABLE HOURS</small><strong>8:00 — 20:00</strong></div><h2>利用上のルール</h2><ul class="rules" id="rules"></ul><div class="notice" id="notice">利用時は施設や備品を大切に扱い、利用後は元の状態に戻してください。</div></main>
 <footer class="footer">共同会社TEAM ASAHI<br><a href="./index.html">トップページへ</a></footer>
 <script>
 const data={
@@ -18,7 +18,7 @@ office2:{name:"事務センター 2階",lead:"事務センター2階の利用案
 av:{name:"視聴覚室",lead:"映像・音響機材を備えた視聴覚室です。",hours:true,rules:["テーブル・椅子を利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。","機材を傷つけないよう丁寧に扱ってください。","スクリーン・スピーカー・マイクを利用する場合は、事前に報告してください。","椅子・長机を使う場合は、会議室から持ってきてください。"]},
 meeting:{name:"会議室",lead:"会議や打ち合わせなどに利用できる部屋です。",hours:true,rules:["テーブル・椅子・スクリーン・スピーカー・マイクを利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。"]},
 outdoor:{name:"屋外ホール・多目的広場",lead:"屋外イベントや多目的な活動に利用できます。",hours:false,rules:["ステージを利用する場合、または倉庫を移動する場合は、事前に報告してください。","スピーカー・マイク・反響板・椅子を利用する場合は、事前に報告してください。","道路に出ないよう、十分注意してください。"]},
-storage:{name:"多目的倉庫",lead:"多目的倉庫の施設案内です。",hours:false,rules:[],pending:true},
+storage:{name:"多目的倉庫",lead:"利用者カードの利用目的が承認された場合に限り利用できる施設です。",hours:false,available:false,rules:["一般利用はできません。利用者カードに記載した利用目的が承認された場合のみ使用できます。","スペースを取りすぎないようにしてください。他の団体も利用します。","他の団体の荷物を傷つけないよう、十分注意してください。","貸出期間は最大1か月です。"],notice:"利用時間の設定はありません。貸出期間は最大1か月です。"},
 garage:{name:"ガレージ",lead:"ガレージの施設案内です。",hours:false,rules:[],pending:true}
 };
 const key=new URLSearchParams(location.search).get("id")||"office", item=data[key]||data.office;
@@ -26,9 +26,11 @@ document.title=item.name+" | 共同会社TEAM ASAHI";
 document.getElementById("name").textContent=item.name;
 document.getElementById("lead").textContent=item.lead;
 if(!item.hours) document.getElementById("hours").hidden=true;
+if(item.available===false){document.getElementById("availability").innerHTML='<span class="pill" style="background:#f8ece9;color:#984c3e">一般利用不可・承認制</span>';}
 const list=document.getElementById("rules");
 if(item.rules.length){item.rules.forEach(rule=>{const li=document.createElement("li");li.textContent=rule;list.appendChild(li);});}
 else{const li=document.createElement("li");li.textContent="利用上の詳細ルールは現在確認中です。";list.appendChild(li);}
-if(item.pending)document.getElementById("notice").textContent="この施設も利用可能です。利用時間や利用上のルールは、確認でき次第掲載します。";
+if(item.notice)document.getElementById("notice").textContent=item.notice;
+else if(item.pending)document.getElementById("notice").textContent="この施設の利用時間や利用上のルールは、確認でき次第掲載します。";
 else document.getElementById("notice").textContent="利用ルールを守り、次に使う人が気持ちよく利用できるようご協力ください。";
 </script></body></html>
