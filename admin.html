@@ -54,7 +54,7 @@ function render(docs){
   root.appendChild(el);
  });
 }
-(async()=>{try{let user=auth.currentUser;if(!user)user=(await auth.signInAnonymously()).user;if(user.uid!==ADMIN_UID){$("status").textContent="この端末は管理者として登録されていません。管理者登録に使用したスマホ・ブラウザで開いてください。";return;}
+(async()=>{try{let user=auth.currentUser;if(!user)user=(await auth.signInAnonymously()).user;if(user.uid!==ADMIN_UID){$("status").textContent="この端末は管理者として登録されていません。\n現在の端末ID："+user.uid+"\nこのIDを管理者登録に使う場合は、管理者本人が確認してから設定を更新してください。";return;}
  $("device").textContent="管理者端末確認済み";
  db.collection("facilityApplications").orderBy("createdAt","desc").onSnapshot(s=>{const docs=s.docs.map(d=>({id:d.id,...d.data()}));$("status").textContent="申告一覧をリアルタイムで受信中";render(docs);},e=>{$("status").textContent="一覧を読み込めません。Firestoreルールが公開済みか、Firebaseの接続設定を確認してください。";});
  }catch(e){$("status").textContent="認証に失敗しました。インターネット接続とFirebase匿名認証を確認してください。";}})();
