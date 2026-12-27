@@ -85,7 +85,7 @@ exports.reviewApplication = onCall({ region: REGION, secrets: [PAYMENT_SECRET] }
       "&amount=" + amount + "&expires=" + expiresAt + "&token=" + token;
     tx.update(appRef, {
       status: "approved", approvedAmount: amount, reviewedAt: FieldValue.serverTimestamp(),
-      reviewedBy: request.auth.uid, invoiceId: invoiceRef.id, paymentStatus: "unpaid"
+      reviewedBy: request.auth.uid, invoiceId: invoiceRef.id, paymentUrl, paymentStatus: "unpaid"
     });
     tx.set(invoiceRef, {
       applicationId, applicantUid: app.applicantUid, facilityId: app.facilityId,
@@ -159,7 +159,7 @@ exports.reissuePaymentLink = onCall({ region: REGION, secrets: [PAYMENT_SECRET] 
       facilityName: names[app.facilityId] || app.facilityName, amount, status: "unpaid",
       expiresAt, createdAt: FieldValue.serverTimestamp()
     });
-    tx.update(appRef, { invoiceId: newRef.id, paymentStatus: "unpaid" });
+    tx.update(appRef, { invoiceId: newRef.id, paymentUrl, paymentStatus: "unpaid" });
     return { paymentUrl, amount, expiresAt };
   });
 });
