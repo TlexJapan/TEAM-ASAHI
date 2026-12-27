@@ -5,14 +5,14 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.65}
 header{background:var(--navy);color:#fff;padding:17px 20px}.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:#d8c39c;font-size:10px}.head a{color:#e8d7b8;text-decoration:none;font-size:13px}
 main{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}h1{margin:0;color:var(--navy);font-size:26px}.muted{color:var(--muted);font-size:13px}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.pill{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 15px;font-size:13px}.pill b{font-size:19px;margin-left:8px;color:var(--navy)}
-.list{display:grid;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 5px 18px #101a2b08}.cardhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.card h2{font-size:18px;margin:0;color:var(--navy)}.tag{font-size:12px;border-radius:20px;padding:3px 10px;background:#f0eee8}.tag.pending{background:#fff2d8;color:#805800}.tag.approved{background:#e5f3eb;color:#17643a}.tag.rejected{background:#fbe9e8;color:#9c302b}
+.list{display:grid;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 5px 18px #101a2b08}.cardhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.card h2{font-size:18px;margin:0;color:var(--navy)}.tag{font-size:12px;border-radius:20px;padding:3px 10px;background:#f0eee8}.tag.pending{background:#fff2d8;color:#805800}.tag.approved{background:#e5f3eb;color:#17643a}.tag.rejected{background:#fbe9e8;color:#9c302b}.tag.paid{background:#e2efff;color:#24558b}.confirm{background:#e7f1eb;color:#17643a}
 .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px;margin:14px 0;font-size:14px}.details div{border-bottom:1px solid #f0f1f3;padding:5px 0}.details strong{display:block;font-size:11px;color:var(--muted);font-weight:600}.purpose{background:#f7f7f8;padding:10px 12px;border-radius:8px;white-space:pre-wrap;font-size:14px}
 .actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:14px}.actions label{font-size:12px;color:var(--muted)}input{display:block;width:150px;padding:10px;border:1px solid #d9dde5;border-radius:7px;font:inherit}.btn{border:0;border-radius:7px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.approve{background:var(--navy);color:#fff}.reject{background:#f3e9e8;color:#943d38}.btn:disabled{opacity:.5;cursor:wait}.status{padding:12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:16px 0;font-size:13px;white-space:pre-wrap}.empty{text-align:center;background:#fff;padding:40px 15px;border-radius:12px;color:var(--muted)}.hidden{display:none}
 </style></head><body>
 <header><div class="head"><div class="brand">TEAM ASAHI<small>FACILITY ADMINISTRATION</small></div><a href="./index.html">施設サイトへ戻る</a></div></header>
-<main><div class="top"><div><h1>施設申告管理</h1><div class="muted">申告内容の確認・利用料金の確定・承認を行います。</div></div><div class="muted" id="device"></div></div>
-<div class="summary"><div class="pill">申告合計<b id="total">—</b></div><div class="pill">未処理<b id="pending">—</b></div><div class="pill">承認済み<b id="approved">—</b></div></div>
-<div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div></main>
+<main><div class="top"><div><h1>施設申告管理</h1><div class="muted">申告内容の確認・利用料金の確定・承認・入金確認を行います。</div></div><div class="muted" id="device"></div></div>
+<div class="summary"><div class="pill">申告合計<b id="total">—</b></div><div class="pill">未処理<b id="pending">—</b></div><div class="pill">承認済み<b id="approved">—</b></div><div class="pill">入金確認済み<b id="paid">—</b></div></div>
+<div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div><p class="muted">入金確認は自動ではありません。会社口座の受取履歴で申告番号・送金元ID・金額を照合してから「入金確認済みにする」を押してください。</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const ADMIN_UID="APvtMsbQvFbeND98d3jbx5zLR173";
@@ -23,24 +23,33 @@ const date=v=>{try{return v&&v.toDate?v.toDate().toLocaleString("ja-JP"): "日�
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function statusName(s){return s==="approved"?"承認済み":s==="rejected"?"却下":s==="pending"?"未処理":s}
 function render(docs){
- $("total").textContent=docs.length;$("pending").textContent=docs.filter(x=>x.status==="pending").length;$("approved").textContent=docs.filter(x=>x.status==="approved").length;
+ $("total").textContent=docs.length;$("pending").textContent=docs.filter(x=>x.status==="pending").length;$("approved").textContent=docs.filter(x=>x.status==="approved").length;$("paid").textContent=docs.filter(x=>x.status==="approved"&&x.paymentStatus==="paid").length;
  const root=$("list");root.innerHTML="";
  if(!docs.length){root.innerHTML='<div class="empty">現在、施設申告はありません。</div>';return;}
  docs.forEach(x=>{
   const el=document.createElement("article");el.className="card";
-  const st=x.status||"pending";
-  el.innerHTML='<div class="cardhead"><h2>'+esc(x.facilityName||"施設名未設定")+' ／ '+esc(x.name||"申請者未設定")+'</h2><span class="tag '+esc(st)+'">'+esc(statusName(st))+'</span></div>'+
+  const st=x.status||"pending",isPaid=x.paymentStatus==="paid",fee=x.approvedAmount??x.requestedAmount??0;
+  const payTag=st==="approved"?(isPaid?'<span class="tag paid">入金確認済み</span>':'<span class="tag pending">入金未確認</span>'):"";
+  el.innerHTML='<div class="cardhead"><h2>'+esc(x.facilityName||"施設名未設定")+' ／ '+esc(x.name||"申請者未設定")+'</h2><div><span class="tag '+esc(st)+'">'+esc(statusName(st))+'</span> '+payTag+'</div></div>'+
   '<div class="details">'+
-  '<div><strong>団体名</strong>'+esc(x.groupName||"未入力")+'</div><div><strong>利用人数</strong>'+esc(x.people??"—")+'人</div>'+
+  '<div><strong>申告番号</strong>'+esc(x.id)+'</div><div><strong>団体名</strong>'+esc(x.groupName||"未入力")+'</div><div><strong>利用人数</strong>'+esc(x.people??"—")+'人</div>'+
   '<div><strong>利用日時区分</strong>'+esc(({hours:"時間利用",morning:"午前",afternoon:"午後",day:"1日"})[x.timeType]||x.timeType||"—")+(x.hours?"（"+esc(x.hours)+"時間）":"")+'</div>'+
-  '<div><strong>申告時の料金</strong>'+yen(x.requestedAmount)+'</div><div><strong>申告日時</strong>'+esc(date(x.createdAt))+'</div></div>'+
-  '<div class="purpose">'+esc(x.purpose||"利用目的なし")+'</div>'+
-  '<div class="actions"><label>確定利用料金<input type="number" min="0" step="100" value="'+esc(x.approvedAmount??x.requestedAmount??0)+'" class="amount"></label>'+
-  (st==="pending"?'<button class="btn approve">承認する</button><button class="btn reject">却下する</button>':'<span class="muted">確定料金：'+yen(x.approvedAmount??x.requestedAmount)+' </span>')+(st==="approved"?'<a class="btn approve" style="text-decoration:none" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/facility-pay.html?amount='+encodeURIComponent(x.approvedAmount??x.requestedAmount??0)+'&application='+encodeURIComponent(x.id)+'">支払いページを開く</a>':'')+'</div>';
+  '<div><strong>申告時の料金</strong>'+yen(x.requestedAmount)+'</div><div><strong>申告日時</strong>'+esc(date(x.createdAt))+'</div>'+
+  (st==="approved"?'<div><strong>確定利用料金</strong>'+yen(fee)+'</div>':'')+
+  (isPaid?'<div><strong>入金確認日時</strong>'+esc(date(x.paymentCheckedAt))+'</div>':'')+'</div>'+
+  '<div class="purpose">'+esc(x.purpose||"利用目的なし")+'</div>';
   if(st==="pending"){
+   el.innerHTML+='<div class="actions"><label>確定利用料金<input type="number" min="1" step="1" value="'+esc(x.approvedAmount??x.requestedAmount??1)+'" class="amount"></label><button class="btn approve">承認する</button><button class="btn reject">却下する</button></div>';
    const amount=el.querySelector(".amount"),ab=el.querySelector(".approve"),rb=el.querySelector(".reject");
-   async function decide(next){const n=Number(amount.value);if(!Number.isSafeInteger(n)||n<0){alert("料金は0以上の整数で入力してください。");return;}if(!confirm(next==="approved"?"この内容で承認しますか？":"この申告を却下しますか？"))return;ab.disabled=rb.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({status:next,approvedAmount:n,adminNote:"",});}catch(e){alert("更新できませんでした。Firestoreルールが公開済みか確認してください。");ab.disabled=rb.disabled=false;}}
+   async function decide(next){const n=Number(amount.value);if(next==="approved"&&(!Number.isSafeInteger(n)||n<1)){alert("確定料金は1円以上の整数で入力してください。");return;}if(!confirm(next==="approved"?"この料金で承認しますか？":"この申告を却下しますか？"))return;ab.disabled=rb.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({status:next,approvedAmount:next==="approved"?n:0,adminNote:"",paymentStatus:"unpaid",paymentCheckedAt:null});}catch(e){alert("更新できませんでした。Firestoreルールが公開済みか確認してください。");ab.disabled=rb.disabled=false;}}
    ab.onclick=()=>decide("approved");rb.onclick=()=>decide("rejected");
+  }else if(st==="approved"){
+   if(!isPaid){
+    el.innerHTML+='<div class="actions"><a class="btn approve" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/facility-pay.html?amount='+encodeURIComponent(fee)+'&application='+encodeURIComponent(x.id)+'">支払いページを開く</a><a class="btn" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/company.html">会社口座の受取履歴を確認</a><button class="btn confirm">入金確認済みにする</button></div>';
+    const b=el.querySelector(".confirm");b.onclick=async()=>{if(!confirm("会社口座の受取履歴で申告番号・送金元ID・金額を照合しましたか？確認済みにしますか？"))return;b.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({paymentStatus:"paid",paymentCheckedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){alert("更新できませんでした。Firestoreルールを公開し直してください。");b.disabled=false;}};
+   }else{
+    el.innerHTML+='<div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/company.html">会社口座の受取履歴を確認</a><span class="muted">入金確認済みです。</span></div>';
+   }
   }
   root.appendChild(el);
  });
