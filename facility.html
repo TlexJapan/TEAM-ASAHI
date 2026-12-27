@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2b"><title>施設詳細 | 共同会社TEAM ASAHI</title>
+<style>
+:root{--navy:#101a2b;--gold:#c9a96e;--paper:#f4f2ed;--ink:#202a38;--muted:#667080}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);line-height:1.85;background:#fff}
+header{background:var(--navy);color:#fff}.nav{max-width:1050px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:700;letter-spacing:.1em}.brand small{display:block;font-size:10px;color:#d8c39c;letter-spacing:.2em}a{color:inherit}.back{color:#e8d7b8;text-decoration:none;font-size:13px}
+.hero{background:linear-gradient(120deg,#101a2b,#263b57);color:#fff;padding:70px 24px 76px}.inner{max-width:1050px;margin:auto}.eyebrow{color:#d8bd8d;font-size:11px;letter-spacing:.22em}.hero h1{font-size:clamp(32px,6vw,52px);margin:12px 0}.hero p{color:#d5dce6;margin:0}.content{max-width:900px;margin:auto;padding:56px 24px 90px}.meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}.pill{background:#edf4ef;color:#3c6b4d;padding:4px 13px;font-size:12px}.hours{background:var(--paper);padding:22px 26px;margin:0 0 34px;border-left:3px solid var(--gold)}.hours small{display:block;color:var(--muted);font-size:11px;letter-spacing:.15em}.hours strong{font-size:24px;color:var(--navy)}h2{font-size:22px;color:var(--navy);margin:32px 0 14px}.rules{list-style:none;padding:0;margin:0}.rules li{padding:15px 18px;border-bottom:1px solid #e7e9ed;position:relative;padding-left:42px}.rules li:before{content:"";position:absolute;left:16px;top:25px;width:7px;height:7px;border-radius:50%;background:var(--gold)}.notice{padding:18px 20px;background:#f8f6f1;color:#596273;font-size:13px;margin-top:28px}.footer{background:#0a1220;color:#c7cfda;padding:28px 24px;text-align:center;font-size:12px}.footer a{color:#e8d7b8;text-decoration:none}
+@media(max-width:600px){.nav{padding:15px 18px}.hero{padding:55px 20px}.content{padding:40px 20px 65px}}
+</style></head><body>
+<header><div class="nav"><div class="brand">TEAM ASAHI<small>JOINT COMPANY</small></div><a class="back" href="./index.html#facilities">← 施設一覧へ戻る</a></div></header>
+<div class="hero"><div class="inner"><div class="eyebrow">FACILITY INFORMATION</div><h1 id="name">施設詳細</h1><p id="lead">共同会社TEAM ASAHI 施設利用案内</p></div></div>
+<main class="content"><div class="meta"><span class="pill">一般利用可能</span></div><div class="hours" id="hours"><small>AVAILABLE HOURS</small><strong>8:00 — 20:00</strong></div><h2>利用上のルール</h2><ul class="rules" id="rules"></ul><div class="notice" id="notice">利用時は施設や備品を大切に扱い、利用後は元の状態に戻してください。</div></main>
+<footer class="footer">共同会社TEAM ASAHI<br><a href="./index.html">トップページへ</a></footer>
+<script>
+const data={
+office:{name:"事務センター",lead:"事務作業や各種活動に利用できるスペースです。",hours:true,rules:["テーブル・椅子を利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。"]},
+office2:{name:"事務センター 2階",lead:"事務センター2階の利用案内です。",hours:true,rules:["テーブル・椅子を利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。","スピーカーなどからの音楽再生は控えてください。"]},
+av:{name:"視聴覚室",lead:"映像・音響機材を備えた視聴覚室です。",hours:true,rules:["テーブル・椅子を利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。","機材を傷つけないよう丁寧に扱ってください。","スクリーン・スピーカー・マイクを利用する場合は、事前に報告してください。","椅子・長机を使う場合は、会議室から持ってきてください。"]},
+meeting:{name:"会議室",lead:"会議や打ち合わせなどに利用できる部屋です。",hours:true,rules:["テーブル・椅子・スクリーン・スピーカー・マイクを利用する場合は、事前に報告してください。","使用したものは整頓し、利用後は掃除をしてください。"]},
+outdoor:{name:"屋外ホール・多目的広場",lead:"屋外イベントや多目的な活動に利用できます。",hours:false,rules:["ステージを利用する場合、または倉庫を移動する場合は、事前に報告してください。","スピーカー・マイク・反響板・椅子を利用する場合は、事前に報告してください。","道路に出ないよう、十分注意してください。"]},
+storage:{name:"多目的倉庫",lead:"多目的倉庫の施設案内です。",hours:false,rules:[],pending:true},
+garage:{name:"ガレージ",lead:"ガレージの施設案内です。",hours:false,rules:[],pending:true}
+};
+const key=new URLSearchParams(location.search).get("id")||"office", item=data[key]||data.office;
+document.title=item.name+" | 共同会社TEAM ASAHI";
+document.getElementById("name").textContent=item.name;
+document.getElementById("lead").textContent=item.lead;
+if(!item.hours) document.getElementById("hours").hidden=true;
+const list=document.getElementById("rules");
+if(item.rules.length){item.rules.forEach(rule=>{const li=document.createElement("li");li.textContent=rule;list.appendChild(li);});}
+else{const li=document.createElement("li");li.textContent="利用上の詳細ルールは現在確認中です。";list.appendChild(li);}
+if(item.pending)document.getElementById("notice").textContent="この施設も利用可能です。利用時間や利用上のルールは、確認でき次第掲載します。";
+else document.getElementById("notice").textContent="利用ルールを守り、次に使う人が気持ちよく利用できるようご協力ください。";
+</script></body></html>
