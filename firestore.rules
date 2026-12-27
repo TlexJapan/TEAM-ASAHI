@@ -2,7 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function admin() { return signedIn() && request.auth.token.admin == true; }
+    function admin() { return signedIn() && request.auth.uid == "APvtMsbQvFbeND98d3jbx5zLR173"; }
+
     match /facilityApplications/{applicationId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['applicantUid','name','groupName','people','facilityId','facilityName','purpose','timeType','hours','requestedAmount','status','createdAt'])
@@ -25,8 +26,15 @@ service cloud.firestore {
         );
       allow get: if signedIn() && (resource.data.applicantUid == request.auth.uid || admin());
       allow list: if admin();
-      allow update, delete: if false;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','approvedAmount','adminNote'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.approvedAmount is int
+        && request.resource.data.approvedAmount >= 0
+        && (!('adminNote' in request.resource.data) || request.resource.data.adminNote is string);
+      allow delete: if false;
     }
+
     match /paymentInvoices/{invoiceId} {
       allow get, list: if admin();
       allow create, update, delete: if false;
