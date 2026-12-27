@@ -36,7 +36,7 @@ function render(docs){
   '<div><strong>申告時の料金</strong>'+yen(x.requestedAmount)+'</div><div><strong>申告日時</strong>'+esc(date(x.createdAt))+'</div></div>'+
   '<div class="purpose">'+esc(x.purpose||"利用目的なし")+'</div>'+
   '<div class="actions"><label>確定利用料金<input type="number" min="0" step="100" value="'+esc(x.approvedAmount??x.requestedAmount??0)+'" class="amount"></label>'+
-  (st==="pending"?'<button class="btn approve">承認する</button><button class="btn reject">却下する</button>':'<span class="muted">確定料金：'+yen(x.approvedAmount??x.requestedAmount)+' </span>')+'</div>';
+  (st==="pending"?'<button class="btn approve">承認する</button><button class="btn reject">却下する</button>':'<span class="muted">確定料金：'+yen(x.approvedAmount??x.requestedAmount)+' </span>')+(st==="approved"?'<a class="btn approve" style="text-decoration:none" target="_blank" rel="noopener" href="https://tlexjapan.github.io/Omamagoto-Pay/facility-pay.html?amount='+encodeURIComponent(x.approvedAmount??x.requestedAmount??0)+'&application='+encodeURIComponent(x.id)+'">支払いページを開く</a>':'')+'</div>';
   if(st==="pending"){
    const amount=el.querySelector(".amount"),ab=el.querySelector(".approve"),rb=el.querySelector(".reject");
    async function decide(next){const n=Number(amount.value);if(!Number.isSafeInteger(n)||n<0){alert("料金は0以上の整数で入力してください。");return;}if(!confirm(next==="approved"?"この内容で承認しますか？":"この申告を却下しますか？"))return;ab.disabled=rb.disabled=true;try{await db.collection("facilityApplications").doc(x.id).update({status:next,approvedAmount:n,adminNote:"",});}catch(e){alert("更新できませんでした。Firestoreルールが公開済みか確認してください。");ab.disabled=rb.disabled=false;}}
