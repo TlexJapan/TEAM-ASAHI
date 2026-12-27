@@ -128,3 +128,32 @@ exports.paymentWebhook = onRequest({ region: REGION, secrets: [PAYMENT_SECRET], 
     return res.status(409).json({ ok: false, error: error.message });
   }
 });
+
+exports.reissuePaymentLink = onCall({ region: REGION, secrets: [PAYMENT_SECRET] }, async request => {
+  if (!isAdmin(request)) throw new HttpsError("permission-denied", "管理者のみ操作できます。");
+  const applicationId = String(request.data && request.data.applicationId || "");
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(applicationId)) throw new HttpsError("invalid-argument", "申告番号が正しくありません。");
+  return db.runTransaction(async tx => {
+    const appRef = db.collection("facilityApplications").doc(applicationId);
+    const appSnap = await tx.get(appRef);
+    if (!appSnap.exists) throw new HttpsError("not-found", "申告が見つかりません。");
+    const app = appSnap.data();
+    if (app.status !== "approved" || app.paymentStatus === "paid") throw new HttpsError("failed-precondition", "未払いの承認済み申告だけ再発行できます。");
+    const oldId = app.invoiceId;
+    const oldRef = oldId ? db.collection("paymentInvoices").doc(oldId) : null;
+    const newRef = db.collection("paymentInvoices").doc();
+    const amount = app.approvedAmount;
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw new HttpsError("failed-precondition", "確定料金が正しくありません。");
+    const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+    const token = hmac(newRef.id + "." + amount + "." + expiresAt);
+    const paymentUrl = PAY_BASE + "?invoice=" + encodeURIComponent(newRef.id) + "&amount=" + amount + "&expires=" + expiresAt + "&token=" + token;
+    if (oldRef) tx.set(oldRef, { status: "void" }, { merge: true });
+    tx.set(newRef, {
+      applicationId, applicantUid: app.applicantUid, facilityId: app.facilityId,
+      facilityName: names[app.facilityId] || app.facilityName, amount, status: "unpaid",
+      expiresAt, createdAt: FieldValue.serverTimestamp()
+    });
+    tx.update(appRef, { invoiceId: newRef.id, paymentStatus: "unpaid" });
+    return { paymentUrl, amount, expiresAt };
+  });
+});
