@@ -15,7 +15,7 @@ main{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;justify-
 <div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div><p class="muted">入金確認は自動ではありません。会社口座の受取履歴で申告番号・送金元ID・金額を照合してから「入金確認済みにする」を押してください。</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const ADMIN_UID="APvtMsbQvFbeND98d3jbx5zLR173";
+const ADMIN_UID="JAySXqjdZzUMVirwQN06KqabuJo2";
 const config={apiKey:"AIzaSyDZCkn70Up7uHGApcEaf4iVY4PkxiiGJRw",authDomain:"team-asahi.firebaseapp.com",projectId:"team-asahi",storageBucket:"team-asahi.firebasestorage.app",messagingSenderId:"312186765133",appId:"1:312186765133:web:f4fd3aa65b86a510728104",measurementId:"G-E0928X78RV"};
 firebase.initializeApp(config);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 const yen=n=>Number(n||0).toLocaleString("ja-JP")+"円";
