@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /facilityApplications/{applicationId} {
+      // 申告者は自分の申告だけ読める。管理者の一覧・承認機能はサーバー側で追加する。
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'applicantUid', 'name', 'groupName', 'people', 'facilityId',
+          'facilityName', 'purpose', 'timeType', 'hours',
+          'requestedAmount', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'applicantUid', 'name', 'groupName', 'people', 'facilityId',
+          'facilityName', 'purpose', 'timeType', 'hours',
+          'requestedAmount', 'status', 'createdAt'
+        ])
+        && request.resource.data.applicantUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.groupName is string
+        && request.resource.data.groupName.size() <= 60
+        && request.resource.data.people is int
+        && request.resource.data.people >= 1
+        && request.resource.data.people <= 500
+        && request.resource.data.facilityId in ['office', 'office2', 'av', 'meeting', 'outdoor', 'storage', 'garage']
+        && request.resource.data.facilityName is string
+        && request.resource.data.purpose is string
+        && request.resource.data.purpose.size() > 0
+        && request.resource.data.purpose.size() <= 500
+        && request.resource.data.timeType in ['hours', 'morning', 'afternoon', 'day']
+        && request.resource.data.requestedAmount is int
+        && request.resource.data.requestedAmount > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.facilityId in ['storage', 'garage']
+            && request.resource.data.timeType == 'day'
+            && request.resource.data.hours == null)
+          ||
+          (request.resource.data.facilityId in ['office', 'office2', 'av', 'meeting', 'outdoor']
+            && request.resource.data.timeType == 'hours'
+            && request.resource.data.hours is int
+            && request.resource.data.hours >= 1
+            && request.resource.data.hours <= 24)
+          ||
+          (request.resource.data.facilityId in ['office', 'office2', 'av', 'meeting', 'outdoor']
+            && request.resource.data.timeType in ['morning', 'afternoon', 'day']
+            && request.resource.data.hours == null)
+        );
+      allow read: if request.auth != null
+        && resource.data.applicantUid == request.auth.uid;
+      // 承認・否認・金額変更はクライアントから許可しない。
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
