@@ -141,6 +141,12 @@ exports.reissuePaymentLink = onCall({ region: REGION, secrets: [PAYMENT_SECRET] 
     if (app.status !== "approved" || app.paymentStatus === "paid") throw new HttpsError("failed-precondition", "未払いの承認済み申告だけ再発行できます。");
     const oldId = app.invoiceId;
     const oldRef = oldId ? db.collection("paymentInvoices").doc(oldId) : null;
+    if (oldRef) {
+      const oldSnap = await tx.get(oldRef);
+      if (oldSnap.exists && oldSnap.data().status === "unpaid" && Number(oldSnap.data().expiresAt) > Date.now()) {
+        throw new HttpsError("failed-precondition", "現在の決済リンクはまだ有効です。有効期限が切れてから再発行してください。");
+      }
+    }
     const newRef = db.collection("paymentInvoices").doc();
     const amount = app.approvedAmount;
     if (!Number.isSafeInteger(amount) || amount <= 0) throw new HttpsError("failed-precondition", "確定料金が正しくありません。");
