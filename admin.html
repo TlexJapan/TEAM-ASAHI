@@ -10,9 +10,9 @@ main{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;justify-
 .actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:14px}.actions label{font-size:12px;color:var(--muted)}input{display:block;width:150px;padding:10px;border:1px solid #d9dde5;border-radius:7px;font:inherit}.btn{border:0;border-radius:7px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.approve{background:var(--navy);color:#fff}.reject{background:#f3e9e8;color:#943d38}.btn:disabled{opacity:.5;cursor:wait}.status{padding:12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:16px 0;font-size:13px;white-space:pre-wrap}.empty{text-align:center;background:#fff;padding:40px 15px;border-radius:12px;color:var(--muted)}.hidden{display:none}
 </style></head><body>
 <header><div class="head"><div class="brand">TEAM ASAHI<small>FACILITY ADMINISTRATION</small></div><a href="./index.html">施設サイトへ戻る</a></div></header>
-<main><div class="top"><div><h1>施設申告管理</h1><div class="muted">申告内容の確認・利用料金の確定・承認・入金確認を行います。</div></div><div class="muted" id="device"></div></div>
+<main><div class="top"><div><h1>施設申告管理</h1><div class="muted">申告内容の確認・利用料金の確定・承認・入金確認を行います。支払いリンクは申告者本人の画面に表示されます。</div></div><div class="muted" id="device"></div></div>
 <div class="summary"><div class="pill">申告合計<b id="total">—</b></div><div class="pill">未処理<b id="pending">—</b></div><div class="pill">承認済み<b id="approved">—</b></div><div class="pill">入金確認済み<b id="paid">—</b></div></div>
-<div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div><p class="muted">入金確認は自動ではありません。会社口座の受取履歴で申告番号・送金元ID・金額を照合してから「入金確認済みにする」を押してください。</p></main>
+<div id="status" class="status">管理者端末を確認しています…</div><div id="list" class="list"></div><p class="muted">支払いリンクは承認後、申告者本人の「施設利用申告」ページに表示されます。入金確認は自動ではありません。会社口座の受取履歴で申告番号・送金元ID・金額を照合してから「入金確認済みにする」を押してください。</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const ADMIN_UID="JAySXqjdZzUMVirwQN06KqabuJo2";
